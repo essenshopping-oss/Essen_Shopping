@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESSEN shopping — Catálogo de Perfumes</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        editorial: {
+                            bg: '#FFFFFF',
+                            surface: '#F5F5F5',
+                            ink: '#0A0A0A',
+                            muted: '#737373',
+                            line: '#E5E5E5',
+                            whatsapp: '#16A34A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ocultar flechas nativas de inputs numéricos */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* Transición suave editorial */
+        .editorial-transition {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="bg-white text-[#0A0A0A] font-sans antialiased selection:bg-[#0A0A0A] selection:text-white min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[78px] sm:min-h-[96px] py-2.5 flex items-center justify-between gap-4">
+            <!-- Logotipo Rectangular Horizontal Protagonista (5 clics rápidos = Acceso Privado) -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="brand-logo-trigger" onclick="handleSecretLogoClick(event)" role="button" tabindex="0"
+                    onkeydown="if(event.key==='Enter'||event.key===' ') handleSecretLogoClick(event)"
+                    aria-label="ESSEN shopping — Catálogo de Perfumes"
+                    class="cursor-pointer select-none bg-[#000000] border border-[#0A0A0A] h-[56px] sm:h-[72px] min-w-[168px] sm:min-w-[216px] aspect-[3/1] flex items-center justify-center overflow-hidden shadow-sm hover:opacity-95 editorial-transition">
+                    <img id="navbar-logo-img" src="Logotipo_fondo_Negro-02-02-02-02.jpg" alt="ESSEN shopping"
+                        onerror="this.classList.add('hidden'); document.getElementById('navbar-logo-fallback').classList.remove('hidden');"
+                        class="w-full h-full object-contain px-3 py-1.5">
+                    <!-- Fallback Vectorial Rectangular Nítido sobre fondo negro -->
+                    <svg id="navbar-logo-fallback" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" class="hidden w-full h-full">
+                        <rect width="360" height="120" fill="#000000"/>
+                        <text x="180" y="66" font-family="Inter, Helvetica, Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="5" text-anchor="middle" fill="#FFFFFF">ESSEN</text>
+                        <text x="180" y="96" font-family="Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="300" letter-spacing="3.5" text-anchor="middle" fill="#FFFFFF">shopping</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Acciones Derecha: Accesibilidad y Carrito -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Botón Accesibilidad WCAG -->
+                <button type="button" onclick="toggleAccessibilityPanel()" aria-label="Opciones de accesibilidad"
+                    class="flex items-center gap-2 px-3 py-2.5 text-xs font-medium uppercase tracking-wider border border-[#E5E5E5] hover:border-[#0A0A0A] text-[#0A0A0A] editorial-transition"
+                    title="Opciones de Accesibilidad">
+                    <i data-lucide="accessibility" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Accesibilidad</span>
+                </button>
+
+                <!-- Botón Carrito de Compras -->
+                <button onclick="toggleCartDrawer(true)" 
+                    class="relative flex items-center gap-2.5 bg-[#0A0A0A] hover:bg-neutral-800 text-white px-4 py-3 text-xs font-medium uppercase tracking-wider rounded-none editorial-transition">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Orden</span>
+                    <span id="cart-badge-count" class="inline-flex items-center justify-center bg-white text-[#0A0A0A] text-[11px] font-bold min-w-[20px] h-5 px-1.5">
+                        0
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- PANEL DESPLEGABLE DE ACCESIBILIDAD WCAG -->
+        <div id="a11y-panel" class="hidden border-t border-[#E5E5E5] bg-[#F5F5F5]">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span class="font-semibold uppercase tracking-wider text-[#0A0A0A]">Ajustes de Accesibilidad:</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleA11yOption('largeText')" id="btn-a11y-text"
+                        class="px-3 py-1.5 border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] font-medium transition-colors">
+                        Texto Grande
+                    </button>
+                    <button type="button" onclick="toggleA11yOption('highContrast')" id="btn-a11y-contrast"
+                        class="px-3 py-1.5 border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] font-medium transition-colors">
+                        Alto Contraste
+                    </button>
+                    <button type="button" onclick="toggleA11yOption('underlineLinks')" id="btn-a11y-links"
+                        class="px-3 py-1.5 border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] font-medium transition-colors">
+                        Resaltar Enlaces y Foco
+                    </button>
+                    <button type="button" onclick="resetA11yOptions()"
+                        class="px-3 py-1.5 text-[#737373] hover:text-[#0A0A0A] underline">
+                        Restablecer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        <!-- CABECERA EDITORIAL Y FILTROS -->
+        <section class="mb-10 pb-8 border-b border-[#E5E5E5]">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.25em] text-[#737373] mb-2">Colección Curada · ESSEN shopping</p>
+                    <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-[#0A0A0A]">
+                        Catálogo de Perfumes
+                    </h1>
+                </div>
+                <p id="catalog-counter" class="text-xs uppercase tracking-widest text-[#737373]">
+                    Mostrando 0 fragancias
+                </p>
+            </div>
+
+            <!-- Barra de Búsqueda y Filtros Rápidos -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                <!-- Buscador -->
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="search-input" oninput="renderCatalog()" 
+                        placeholder="Buscar por marca, perfume o notas olfativas..." 
+                        class="w-full pl-10 pr-4 py-2.5 bg-[#F5F5F5] border border-transparent focus:border-[#0A0A0A] focus:bg-white text-sm text-[#0A0A0A] placeholder-[#737373] outline-none rounded-none editorial-transition">
+                </div>
+
+                <!-- Filtros de Disponibilidad -->
+                <div class="flex items-center gap-2">
+                    <button type="button" id="filter-all" onclick="setFilter('all')" 
+                        class="px-4 py-2.5 text-xs uppercase tracking-wider font-medium border border-[#0A0A0A] bg-[#0A0A0A] text-white rounded-none editorial-transition">
+                        Todos
+                    </button>
+                    <button type="button" id="filter-available" onclick="setFilter('available')" 
+                        class="px-4 py-2.5 text-xs uppercase tracking-wider font-medium border border-[#E5E5E5] bg-white text-[#737373] hover:border-[#0A0A0A] hover:text-[#0A0A0A] rounded-none editorial-transition">
+                        Disponibles
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID DE PRODUCTOS (CATÁLOGO) -->
+        <section aria-label="Listado de Perfumes">
+            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+                <!-- Tarjetas generadas dinámicamente por JS -->
+            </div>
+
+            <!-- Estado Vacío -->
+            <div id="empty-catalog-state" class="hidden py-20 text-center border border-[#E5E5E5] bg-[#F5F5F5]/50">
+                <p class="font-serif text-xl text-[#0A0A0A] mb-2">No se encontraron fragancias</p>
+                <p class="text-xs text-[#737373] mb-5">Intenta ajustar tu búsqueda o revisa el filtro de disponibilidad.</p>
+                <button type="button" onclick="resetFilters()" class="px-5 py-2.5 bg-[#0A0A0A] text-white text-xs uppercase tracking-wider">
+                    Mostrar todo el catálogo
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER MINIMALISTA -->
+    <footer class="border-t border-[#E5E5E5] bg-white py-10 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#737373]">
+            <div class="flex items-center gap-2">
+                <span id="footer-store-name" class="font-serif font-semibold text-[#0A0A0A] text-sm">ESSEN shopping</span>
+                <span>—</span>
+                <span>Catálogo Digital Oficial</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-5">
+                <button type="button" onclick="openLegalModal('cookies')" class="underline hover:text-[#0A0A0A] transition-colors">Política de Cookies</button>
+                <button type="button" onclick="openLegalModal('accessibility')" class="underline hover:text-[#0A0A0A] transition-colors">Declaración de Accesibilidad</button>
+                <span>Pedidos directos vía WhatsApp Business</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BANNER DE CONSENTIMIENTO DE COOKIES -->
+    <div id="cookie-banner" class="fixed bottom-0 inset-x-0 z-40 hidden bg-[#0A0A0A] text-white border-t border-neutral-800 px-4 py-4 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+            <p class="text-neutral-300 leading-relaxed max-w-3xl">
+                Utilizamos almacenamiento local y cookies técnicas estrictamente necesarias para conservar tu selección del carrito de perfumes y tus preferencias de accesibilidad. 
+                <button type="button" onclick="openLegalModal('cookies')" class="underline text-white font-medium ml-1">Más información</button>.
+            </p>
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button type="button" onclick="acceptCookies('essential')" class="px-3.5 py-2 border border-neutral-600 hover:border-white text-neutral-200 uppercase tracking-wider font-medium transition-colors">
+                    Solo esenciales
+                </button>
+                <button type="button" onclick="acceptCookies('all')" class="px-4 py-2 bg-white text-[#0A0A0A] hover:bg-neutral-200 uppercase tracking-wider font-semibold transition-colors">
+                    Aceptar todo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LEGAL: COOKIES Y ACCESIBILIDAD -->
+    <div id="legal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-[2px] p-4">
+        <div class="bg-white border border-[#0A0A0A] w-full max-w-lg p-6 sm:p-8 shadow-2xl relative max-h-[85vh] overflow-y-auto">
+            <button type="button" onclick="closeLegalModal()" class="absolute top-4 right-4 text-[#737373] hover:text-[#0A0A0A]" aria-label="Cerrar ventana">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <p id="legal-modal-tag" class="text-[10px] uppercase tracking-[0.25em] text-[#737373] mb-1">Información Legal</p>
+            <h3 id="legal-modal-title" class="font-serif text-2xl font-medium text-[#0A0A0A] mb-4">Política de Cookies</h3>
+            <div id="legal-modal-body" class="text-xs text-[#525252] space-y-3 leading-relaxed"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- DRAWER LATERAL: CARRITO DE COMPRAS Y ENVÍO A WHATSAPP                 -->
+    <!-- ===================================================================== -->
+    <div id="cart-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-black/40 backdrop-blur-[1px] z-50 hidden opacity-0 transition-opacity duration-300"></div>
+    
+    <aside id="cart-drawer" aria-label="Carrito de Compras"
+        class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-[#E5E5E5] z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        
+        <!-- Header del Drawer -->
+        <div class="px-6 py-5 border-b border-[#E5E5E5] flex items-center justify-between">
+            <div>
+                <h2 class="font-serif text-xl font-medium text-[#0A0A0A]">Tu Orden</h2>
+                <p id="cart-drawer-subtitle" class="text-xs text-[#737373] mt-0.5">0 unidades seleccionadas</p>
+            </div>
+            <button type="button" onclick="toggleCartDrawer(false)" class="p-2 text-[#737373] hover:text-[#0A0A0A] transition-colors" aria-label="Cerrar carrito">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Lista de Ítems en el Carrito -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto px-6 py-4 divide-y divide-[#E5E5E5]">
+            <!-- Ítems renderizados dinámicamente -->
+        </div>
+
+        <!-- Footer del Carrito: Datos opcionales + Total + Botón WhatsApp -->
+        <div id="cart-footer" class="border-t border-[#E5E5E5] bg-[#F5F5F5] p-6 space-y-4">
+            <!-- Datos opcionales del cliente -->
+            <div class="space-y-2.5">
+                <input type="text" id="customer-name" placeholder="Tu nombre (opcional)" 
+                    class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] text-xs outline-none">
+                <input type="text" id="customer-note" placeholder="Nota o ciudad de entrega (opcional)" 
+                    class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] text-xs outline-none">
+            </div>
+
+            <!-- Resumen numérico -->
+            <div class="pt-2 border-t border-[#E5E5E5] space-y-1.5">
+                <div class="flex justify-between text-xs text-[#737373]">
+                    <span>Unidades totales</span>
+                    <span id="cart-total-units" class="font-medium text-[#0A0A0A]">0</span>
+                </div>
+                <div class="flex justify-between items-baseline">
+                    <span class="text-xs uppercase tracking-wider font-semibold text-[#0A0A0A]">Total Estimado</span>
+                    <span id="cart-total-price" class="font-serif text-2xl font-semibold text-[#0A0A0A]">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Botón Principal Enviar por WhatsApp -->
+            <button type="button" onclick="sendOrderToWhatsApp()" id="btn-send-whatsapp"
+                class="w-full py-3.5 px-5 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 shadow-sm editorial-transition">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>Enviar Orden por WhatsApp</span>
+            </button>
+
+            <button type="button" onclick="clearCart()" class="w-full py-1.5 text-[11px] text-[#737373] hover:text-[#0A0A0A] underline text-center">
+                Vaciar selección
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE ACCESO PRIVADO ADMINISTRADOR (SHA-256 + SALT)                -->
+    <!-- ===================================================================== -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-[2px] p-4">
+        <div class="bg-white border border-[#0A0A0A] w-full max-w-sm p-6 sm:p-8 shadow-2xl relative">
+            <button type="button" onclick="closePinModal()" class="absolute top-4 right-4 text-[#737373] hover:text-[#0A0A0A]">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-[#737373] mb-1">Acceso Privado</p>
+            <h3 id="auth-modal-title" class="font-serif text-2xl font-medium text-[#0A0A0A] mb-2">Autenticación</h3>
+            <p id="auth-modal-desc" class="text-xs text-[#737373] mb-5">Ingresa tu contraseña maestra para administrar el catálogo.</p>
+            
+            <form onsubmit="handleMasterAuthSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="admin-pin-input" class="block text-[10px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                        Contraseña Maestra
+                    </label>
+                    <input type="password" id="admin-pin-input" minlength="8" autocomplete="current-password" placeholder="••••••••" required
+                        class="w-full px-3.5 py-3 bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[#0A0A0A] focus:bg-white text-sm outline-none">
+                </div>
+                <div id="auth-confirm-group" class="hidden">
+                    <label for="admin-pin-confirm" class="block text-[10px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                        Confirmar Contraseña Maestra
+                    </label>
+                    <input type="password" id="admin-pin-confirm" minlength="8" autocomplete="new-password" placeholder="••••••••"
+                        class="w-full px-3.5 py-3 bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[#0A0A0A] focus:bg-white text-sm outline-none">
+                </div>
+                <p id="auth-lockout-msg" class="hidden text-xs text-red-600 font-medium"></p>
+                <button type="submit" id="auth-submit-btn" class="w-full py-3 bg-[#0A0A0A] text-white text-xs font-semibold uppercase tracking-widest hover:bg-neutral-800 transition-colors">
+                    Verificar Identidad
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL COMPLETO: PANEL DE ADMINISTRACIÓN DE CATÁLOGO                   -->
+    <!-- ===================================================================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-[2px] overflow-y-auto">
+        <div class="min-h-screen px-4 py-8 flex items-start justify-center">
+            <div class="bg-white border border-[#0A0A0A] w-full max-w-5xl shadow-2xl overflow-hidden">
+                
+                <!-- Header Panel Admin -->
+                <div class="bg-[#0A0A0A] text-white px-6 py-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-[0.25em] text-neutral-400">Gestión de Inventario & WhatsApp</p>
+                        <h2 class="font-serif text-2xl font-medium">Panel de Administración</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="logoutAdmin()" class="px-3 py-1.5 border border-neutral-700 hover:border-white text-[11px] uppercase tracking-wider text-neutral-300 hover:text-white transition-colors">
+                            Cerrar Sesión
+                        </button>
+                        <button type="button" onclick="closeAdminModal()" class="p-2 text-neutral-400 hover:text-white" aria-label="Cerrar panel">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pestañas del Panel Admin -->
+                <div class="border-b border-[#E5E5E5] bg-[#F5F5F5] px-6 flex gap-6">
+                    <button type="button" id="tab-btn-products" onclick="switchAdminTab('products')" 
+                        class="py-3.5 text-xs uppercase tracking-wider font-semibold border-b-2 border-[#0A0A0A] text-[#0A0A0A]">
+                        1. Perfumes e Inventario
+                    </button>
+                    <button type="button" id="tab-btn-settings" onclick="switchAdminTab('settings')" 
+                        class="py-3.5 text-xs uppercase tracking-wider font-medium border-b-2 border-transparent text-[#737373] hover:text-[#0A0A0A]">
+                        2. WhatsApp y Respaldo
+                    </button>
+                </div>
+
+                <!-- PESTAÑA 1: GESTIÓN DE PERFUMES -->
+                <div id="admin-tab-products" class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    <!-- Formulario Crear / Editar Perfume -->
+                    <div class="lg:col-span-5 border border-[#E5E5E5] p-5 bg-[#F5F5F5]/40 h-fit">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 id="form-perfume-title" class="font-serif text-lg font-medium text-[#0A0A0A]">Nuevo Perfume</h3>
+                            <button type="button" id="btn-cancel-edit" onclick="resetPerfumeForm()" class="hidden text-xs text-[#737373] hover:text-[#0A0A0A] underline">
+                                Cancelar edición
+                            </button>
+                        </div>
+
+                        <form id="perfume-form" onsubmit="savePerfume(event)" class="space-y-4">
+                            <input type="hidden" id="perfume-id">
+
+                            <!-- Carga y Vista Previa de Imagen -->
+                            <div>
+                                <label class="block text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1.5">
+                                    Fotografía del Perfume
+                                </label>
+                                <div class="flex items-center gap-4">
+                                    <div class="w-20 h-24 bg-[#F5F5F5] border border-[#E5E5E5] flex items-center justify-center overflow-hidden shrink-0">
+                                        <img id="perfume-preview-img" src="" alt="Vista previa" class="w-full h-full object-cover hidden">
+                                        <i id="perfume-preview-placeholder" data-lucide="image" class="w-6 h-6 text-[#737373]"></i>
+                                    </div>
+                                    <div class="flex-1 space-y-1.5">
+                                        <label for="perfume-image-input" 
+                                            class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#0A0A0A] text-xs font-medium cursor-pointer hover:bg-[#0A0A0A] hover:text-white transition-colors">
+                                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                            <span>Subir Imagen</span>
+                                        </label>
+                                        <input type="file" id="perfume-image-input" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                                        <p class="text-[11px] text-[#737373]">JPG, PNG o WebP. Se optimiza automáticamente.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="perfume-brand" class="block text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                                        Casa / Marca *
+                                    </label>
+                                    <input type="text" id="perfume-brand" required placeholder="Ej. Maison Francis Kurkdjian" 
+                                        class="w-full px-3 py-2 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label for="perfume-name" class="block text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                                        Nombre *
+                                    </label>
+                                    <input type="text" id="perfume-name" required placeholder="Ej. Baccarat Rouge 540" 
+                                        class="w-full px-3 py-2 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] text-sm outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="perfume-price" class="block text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                                        Precio (USD $) *
+                                    </label>
+                                    <input type="number" id="perfume-price" step="0.01" min="0" required placeholder="120.00" 
+                                        class="w-full px-3 py-2 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label for="perfume-volume" class="block text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                                        Presentación
+                                    </label>
+                                    <input type="text" id="perfume-volume" placeholder="Ej. 100 ml / Decant 10 ml" 
+                                        class="w-full px-3 py-2 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] text-sm outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="perfume-notes" class="block text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                                    Notas Olfativas / Descripción
+                                </label>
+                                <input type="text" id="perfume-notes" placeholder="Ej. Azafrán, Ámbar gris, Madera de cedro" 
+                                    class="w-full px-3 py-2 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] text-sm outline-none">
+                            </div>
+
+                            <!-- Estado de Disponibilidad -->
+                            <div class="flex items-center justify-between pt-2 pb-1 border-t border-[#E5E5E5]">
+                                <span class="text-xs font-medium text-[#0A0A0A]">Estado en Catálogo:</span>
+                                <label class="inline-flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="perfume-available" checked class="w-4 h-4 accent-[#0A0A0A]">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-[#0A0A0A]">Disponible para venta</span>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 bg-[#0A0A0A] hover:bg-neutral-800 text-white text-xs font-semibold uppercase tracking-widest transition-colors">
+                                Guardar Perfume
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Lista de Inventario Actual -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-serif text-lg font-medium text-[#0A0A0A]">Catálogo Actual (<span id="admin-count">0</span>)</h3>
+                            <span class="text-[11px] text-[#737373]">Haz clic en el estado para alternar disponibilidad</span>
+                        </div>
+                        <div id="admin-products-list" class="divide-y divide-[#E5E5E5] border border-[#E5E5E5] max-h-[540px] overflow-y-auto">
+                            <!-- Listado renderizado dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PESTAÑA 2: CONFIGURACIÓN WHATSAPP, TIENDA Y RESPALDO -->
+                <div id="admin-tab-settings" class="hidden p-6 max-w-2xl mx-auto space-y-8">
+                    <!-- PUBLICACIÓN DIRECTA PARA TODOS LOS CLIENTES -->
+                    <div class="p-5 bg-[#0A0A0A] text-white space-y-3">
+                        <div class="flex items-center gap-2 text-neutral-300 text-[10px] uppercase tracking-[0.25em]">
+                            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                            <span>Publicación Global en Netlify Drop</span>
+                        </div>
+                        <h3 class="font-serif text-xl font-medium">Publicar cambios para todos los clientes</h3>
+                        <p class="text-xs text-neutral-300 leading-relaxed">
+                            Descarga una copia actualizada de <strong class="text-white">index.html</strong> que ya incluye todos los perfumes, precios, disponibilidad y fotografías que acabas de editar. Luego solo arrastra ese archivo (junto a tu logotipo) a <strong class="text-white">Netlify Drop</strong> y todos tus clientes verán el catálogo actualizado en sus teléfonos.
+                        </p>
+                        <button type="button" onclick="downloadPublishableHTML()" 
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3.5 bg-white text-[#0A0A0A] hover:bg-neutral-200 text-xs font-bold uppercase tracking-widest transition-colors">
+                            <i data-lucide="file-code-2" class="w-4 h-4"></i>
+                            <span>Descargar index.html actualizado para publicar</span>
+                        </button>
+                    </div>
+
+                    <form onsubmit="saveStoreSettings(event)" class="space-y-5">
+                        <h3 class="font-serif text-xl font-medium text-[#0A0A0A] border-b border-[#E5E5E5] pb-2">
+                            Configuración General de la Tienda
+                        </h3>
+
+                        <div>
+                            <label for="setting-store-name" class="block text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                                Nombre de la Tienda / Marca
+                            </label>
+                            <input type="text" id="setting-store-name" required 
+                                class="w-full px-3.5 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[#0A0A0A] focus:bg-white text-sm outline-none">
+                        </div>
+
+                        <div>
+                            <label for="setting-whatsapp" class="block text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                                Número de WhatsApp Business (Con código de país)
+                            </label>
+                            <input type="text" id="setting-whatsapp" required placeholder="Ej. +58 412 0000000" 
+                                class="w-full px-3.5 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[#0A0A0A] focus:bg-white text-sm outline-none">
+                            <p class="text-xs text-[#737373] mt-1">
+                                Incluye el código de país (ej. +58 para Venezuela, +1 para USA, +34 para España, +57 para Colombia). Aquí llegarán los pedidos.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="setting-pin" class="block text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0A] mb-1">
+                                Nueva Contraseña Maestra (Dejar vacío para mantener la actual)
+                            </label>
+                            <input type="password" id="setting-pin" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" 
+                                class="w-full px-3.5 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[#0A0A0A] focus:bg-white text-sm outline-none">
+                        </div>
+
+                        <button type="submit" class="px-6 py-3 bg-[#0A0A0A] text-white text-xs font-semibold uppercase tracking-widest hover:bg-neutral-800 transition-colors">
+                            Guardar Configuración
+                        </button>
+                    </form>
+
+                    <!-- Respaldo JSON -->
+                    <div class="pt-6 border-t border-[#E5E5E5] space-y-3">
+                        <h4 class="font-serif text-lg font-medium text-[#0A0A0A]">Respaldo de Catálogo (JSON)</h4>
+                        <p class="text-xs text-[#737373]">
+                            Exporta tu catálogo e imágenes en un archivo JSON para respaldo o transferirlo a otro dispositivo.
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" onclick="exportCatalogJSON()" class="px-4 py-2.5 border border-[#0A0A0A] text-xs font-medium uppercase tracking-wider hover:bg-[#0A0A0A] hover:text-white transition-colors">
+                                Exportar Catálogo JSON
+                            </button>
+                            <label for="import-json-input" class="px-4 py-2.5 border border-[#E5E5E5] bg-[#F5F5F5] hover:border-[#0A0A0A] text-xs font-medium uppercase tracking-wider cursor-pointer transition-colors">
+                                Importar Catálogo JSON
+                            </label>
+                            <input type="file" id="import-json-input" accept=".json" onchange="importCatalogJSON(event)" class="hidden">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE APLICACIÓN (ESTADO, IMÁGENES, CARRITO, WHATSAPP Y SEGURIDAD)  -->
+    <!-- ===================================================================== -->
+    <script>
+        // Claves de almacenamiento en localStorage
+        const STORAGE_KEYS = {
+            PRODUCTS: 'essen_shopping_products_v2',
+            SETTINGS: 'essen_shopping_settings_v2',
+            CART: 'essen_shopping_cart_v2',
+            AUTH: 'essen_shopping_auth_v2',
+            COOKIES: 'essen_shopping_cookies_v1',
+            A11Y: 'essen_shopping_a11y_v1'
+        };
+
+        // Generador de ilustraciones SVG editoriales minimalistas en DataURL para productos iniciales
+        function createEditorialBottleSVG(brand, title, variant) {
+            const bgColors = ['#F5F5F5', '#EFEFEF', '#F7F7F7', '#F2F2F2'];
+            const bg = bgColors[variant % bgColors.length];
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
+                    <rect width="400" height="500" fill="${bg}"/>
+                    <rect x="172" y="95" width="56" height="42" fill="#0A0A0A"/>
+                    <rect x="184" y="137" width="32" height="18" fill="#404040"/>
+                    <rect x="115" y="155" width="170" height="245" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2"/>
+                    <rect x="135" y="205" width="130" height="135" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="1.5"/>
+                    <text x="200" y="245" font-family="Georgia, serif" font-size="11" letter-spacing="3" text-anchor="middle" fill="#737373">${brand.toUpperCase()}</text>
+                    <line x1="165" y1="260" x2="235" y2="260" stroke="#0A0A0A" stroke-width="1"/>
+                    <text x="200" y="288" font-family="Georgia, serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#0A0A0A">${title}</text>
+                    <text x="200" y="315" font-family="Arial, sans-serif" font-size="9" letter-spacing="2" text-anchor="middle" fill="#737373">EXTRAIT DE PARFUM</text>
+                </svg>
+            `.trim();
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        // Catálogo inicial precargado (4 perfumes elegantes)
+        /* __DEFAULT_PRODUCTS_START__ */
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'perf-1',
+                brand: 'Maison Francis Kurkdjian',
+                name: 'Baccarat Rouge 540',
+                notes: 'Azafrán, Jazmín de Egipto, Ámbar gris, Resina de abeto',
+                volume: '70 ml',
+                price: 325.00,
+                available: true,
+                image: createEditorialBottleSVG('KURKDJIAN', 'Baccarat 540', 1)
+            },
+            {
+                id: 'perf-2',
+                brand: 'Le Labo',
+                name: 'Santal 33',
+                notes: 'Sándalo australiano, Cardamomo, Iris, Violeta, Cuero',
+                volume: '100 ml',
+                price: 290.00,
+                available: true,
+                image: createEditorialBottleSVG('LE LABO', 'Santal 33', 3)
+            },
+            {
+                id: 'perf-3',
+                brand: 'Tom Ford Private Blend',
+                name: 'Oud Wood',
+                notes: 'Madera de oud, Palo de rosa, Cardamomo, Vainilla, Vetiver',
+                volume: '50 ml',
+                price: 265.00,
+                available: true,
+                image: createEditorialBottleSVG('TOM FORD', 'Oud Wood', 2)
+            },
+            {
+                id: 'perf-4',
+                brand: 'Parfums de Marly',
+                name: 'Delina Exclusif',
+                notes: 'Rosa turca, Lichi, Pera, Incienso, Vainilla, Madera de oud',
+                volume: '75 ml',
+                price: 310.00,
+                available: false,
+                image: createEditorialBottleSVG('DE MARLY', 'Delina', 4)
+            }
+        ];
+        /* __DEFAULT_PRODUCTS_END__ */
+
+        // Configuración inicial
+        /* __DEFAULT_SETTINGS_START__ */
+        const DEFAULT_SETTINGS = {
+            storeName: 'ESSEN shopping',
+            whatsappNumber: '+58 412 0000000',
+            catalogVersion: '1.0'
+        };
+        /* __DEFAULT_SETTINGS_END__ */
+
+        // Estado global de la aplicación
+        let products = [];
+        let settings = { ...DEFAULT_SETTINGS };
+        let cart = []; // Array de { productId, quantity }
+        let cardQuantities = {}; // Cantidades seleccionadas en las tarjetas antes de agregar
+        let currentFilter = 'all'; // 'all' | 'available'
+        let isAdminAuthenticated = false;
+        let currentUploadedImageBase64 = '';
+        let logoClickCount = 0;
+        let logoClickTimer = null;
+        let sessionTimeoutTimer = null;
+        let a11yState = { largeText: false, highContrast: false, underlineLinks: false };
+
+        // =====================================================================
+        // INICIALIZACIÓN
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            initCookiesAndAccessibility();
+            setupSecretAdminShortcuts();
+            applyStoreSettingsToUI();
+            renderCatalog();
+            renderCart();
+            if (window.lucide) lucide.createIcons();
+        });
+
+        function loadStateFromStorage() {
+            try {
+                const storedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                const parsedSettings = storedSettings ? JSON.parse(storedSettings) : null;
+
+                // Si se publicó una nueva versión del archivo HTML, sincronizar catálogo base para todos
+                const isNewPublishedVersion = !parsedSettings || parsedSettings.catalogVersion !== DEFAULT_SETTINGS.catalogVersion;
+
+                const storedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+                if (storedProducts && !isNewPublishedVersion) {
+                    products = JSON.parse(storedProducts);
+                } else {
+                    products = [...DEFAULT_PRODUCTS];
+                    saveProductsToStorage();
+                }
+
+                if (parsedSettings && !isNewPublishedVersion) {
+                    settings = { ...DEFAULT_SETTINGS, ...parsedSettings };
+                } else {
+                    settings = { ...DEFAULT_SETTINGS };
+                    saveSettingsToStorage();
+                }
+
+                const storedCart = localStorage.getItem(STORAGE_KEYS.CART);
+                if (storedCart) {
+                    cart = JSON.parse(storedCart);
+                    // Limpiar ítems cuyo producto ya no exista o esté agotado
+                    cart = cart.filter(item => {
+                        const prod = products.find(p => p.id === item.productId);
+                        return prod && prod.available;
+                    });
+                    saveCartToStorage();
+                }
+            } catch (e) {
+                console.error('Error cargando localStorage:', e);
+                products = [...DEFAULT_PRODUCTS];
+            }
+        }
+
+        function saveProductsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+            } catch (e) {
+                showToast('El almacenamiento local está lleno. Usa imágenes más ligeras.', 'error');
+            }
+        }
+
+        function saveSettingsToStorage() {
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        }
+
+        function saveCartToStorage() {
+            localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+        }
+
+        function applyStoreSettingsToUI() {
+            document.title = `${settings.storeName} — Catálogo de Perfumes`;
+            const footerName = document.getElementById('footer-store-name');
+            if (footerName) footerName.textContent = settings.storeName;
+        }
+
+        // =====================================================================
+        // ACCESIBILIDAD WCAG Y COOKIES
+        // =====================================================================
+        function initCookiesAndAccessibility() {
+            if (!localStorage.getItem(STORAGE_KEYS.COOKIES)) {
+                document.getElementById('cookie-banner').classList.remove('hidden');
+            }
+            try {
+                const savedA11y = JSON.parse(localStorage.getItem(STORAGE_KEYS.A11Y));
+                if (savedA11y) {
+                    a11yState = { ...a11yState, ...savedA11y };
+                    applyA11yStyles();
+                }
+            } catch (e) {}
+        }
+
+        function acceptCookies(level) {
+            localStorage.setItem(STORAGE_KEYS.COOKIES, JSON.stringify({ level, date: new Date().toISOString() }));
+            document.getElementById('cookie-banner').classList.add('hidden');
+            showToast('Preferencias de privacidad guardadas');
+        }
+
+        function toggleAccessibilityPanel() {
+            document.getElementById('a11y-panel').classList.toggle('hidden');
+        }
+
+        function toggleA11yOption(key) {
+            a11yState[key] = !a11yState[key];
+            localStorage.setItem(STORAGE_KEYS.A11Y, JSON.stringify(a11yState));
+            applyA11yStyles();
+        }
+
+        function resetA11yOptions() {
+            a11yState = { largeText: false, highContrast: false, underlineLinks: false };
+            localStorage.setItem(STORAGE_KEYS.A11Y, JSON.stringify(a11yState));
+            applyA11yStyles();
+        }
+
+        function applyA11yStyles() {
+            document.documentElement.style.fontSize = a11yState.largeText ? '18px' : '';
+            document.body.classList.toggle('contrast-125', a11yState.highContrast);
+            document.body.classList.toggle('underline-offset-4', a11yState.underlineLinks);
+            document.querySelectorAll('a, button').forEach(el => {
+                el.style.textDecoration = a11yState.underlineLinks ? 'underline' : '';
+            });
+            ['largeText', 'highContrast', 'underlineLinks'].forEach((k, idx) => {
+                const ids = ['btn-a11y-text', 'btn-a11y-contrast', 'btn-a11y-links'];
+                const btn = document.getElementById(ids[idx]);
+                if (btn) {
+                    btn.classList.toggle('bg-[#0A0A0A]', a11yState[k]);
+                    btn.classList.toggle('text-white', a11yState[k]);
+                    btn.classList.toggle('bg-white', !a11yState[k]);
+                }
+            });
+        }
+
+        function openLegalModal(type) {
+            const modal = document.getElementById('legal-modal');
+            const title = document.getElementById('legal-modal-title');
+            const body = document.getElementById('legal-modal-body');
+
+            if (type === 'cookies') {
+                title.textContent = 'Política de Cookies y Almacenamiento Local';
+                body.innerHTML = `
+                    <p><strong>${escapeHtml(settings.storeName)}</strong> respeta tu privacidad y utiliza únicamente tecnologías de almacenamiento local estrictamente necesarias para el funcionamiento del catálogo:</p>
+                    <ul class="list-disc pl-4 space-y-1.5">
+                        <li><strong>Sesión de Orden (Carrito):</strong> Conserva los perfumes seleccionados mientras navegas para que no pierdas tu pedido antes de enviarlo por WhatsApp.</li>
+                        <li><strong>Preferencias de Accesibilidad:</strong> Guarda tus ajustes visuales (tamaño de texto o alto contraste).</li>
+                        <li><strong>Sin rastreo publicitario:</strong> No vendemos datos ni utilizamos cookies de terceros con fines comerciales.</li>
+                    </ul>
+                `;
+            } else {
+                title.textContent = 'Declaración de Accesibilidad (WCAG 2.1 AA)';
+                body.innerHTML = `
+                    <p>En <strong>${escapeHtml(settings.storeName)}</strong> trabajamos para que nuestro catálogo de perfumes sea accesible para todas las personas, independientemente de sus capacidades o dispositivos:</p>
+                    <ul class="list-disc pl-4 space-y-1.5">
+                        <li>Contraste tipográfico elevado en paleta monocromática blanco y negro.</li>
+                        <li>Navegación completa mediante teclado y etiquetas descriptivas para lectores de pantalla.</li>
+                        <li>Herramientas integradas en la barra superior para ampliar la tipografía, aumentar el contraste y resaltar elementos interactivos.</li>
+                    </ul>
+                `;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLegalModal() {
+            const modal = document.getElementById('legal-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =====================================================================
+        // RENDERIZADO DEL CATÁLOGO (CLIENTE)
+        // =====================================================================
+        function setFilter(filterType) {
+            currentFilter = filterType;
+            const btnAll = document.getElementById('filter-all');
+            const btnAvail = document.getElementById('filter-available');
+
+            if (filterType === 'all') {
+                btnAll.className = 'px-4 py-2.5 text-xs uppercase tracking-wider font-medium border border-[#0A0A0A] bg-[#0A0A0A] text-white rounded-none editorial-transition';
+                btnAvail.className = 'px-4 py-2.5 text-xs uppercase tracking-wider font-medium border border-[#E5E5E5] bg-white text-[#737373] hover:border-[#0A0A0A] hover:text-[#0A0A0A] rounded-none editorial-transition';
+            } else {
+                btnAvail.className = 'px-4 py-2.5 text-xs uppercase tracking-wider font-medium border border-[#0A0A0A] bg-[#0A0A0A] text-white rounded-none editorial-transition';
+                btnAll.className = 'px-4 py-2.5 text-xs uppercase tracking-wider font-medium border border-[#E5E5E5] bg-white text-[#737373] hover:border-[#0A0A0A] hover:text-[#0A0A0A] rounded-none editorial-transition';
+            }
+            renderCatalog();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            setFilter('all');
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalog-grid');
+            const emptyState = document.getElementById('empty-catalog-state');
+            const counter = document.getElementById('catalog-counter');
+            const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+
+            const filtered = products.filter(p => {
+                const matchesFilter = currentFilter === 'all' || p.available;
+                const matchesQuery = !searchQuery || 
+                    p.name.toLowerCase().includes(searchQuery) ||
+                    p.brand.toLowerCase().includes(searchQuery) ||
+                    (p.notes && p.notes.toLowerCase().includes(searchQuery));
+                return matchesFilter && matchesQuery;
+            });
+
+            counter.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'fragancia' : 'fragancias'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(product => {
+                const selectedQty = cardQuantities[product.id] || 1;
+                const isAvailable = product.available;
+                const imageSrc = product.image || createEditorialBottleSVG(product.brand, product.name, 0);
+
+                return `
+                    <article class="group flex flex-col bg-white border border-transparent hover:border-[#E5E5E5] editorial-transition">
+                        <!-- Contenedor Imagen 4:5 -->
+                        <div class="relative aspect-[4/5] w-full bg-[#F5F5F5] overflow-hidden mb-4">
+                            <img src="${imageSrc}" alt="${escapeHtml(product.name)}" 
+                                class="w-full h-full object-cover object-center ${isAvailable ? 'group-hover:scale-[1.03]' : 'grayscale opacity-75'} editorial-transition">
+                            
+                            <!-- Badge de Disponibilidad -->
+                            <div class="absolute top-3 left-3">
+                                ${isAvailable 
+                                    ? `<span class="inline-block bg-white/95 backdrop-blur-sm border border-[#0A0A0A] text-[#0A0A0A] text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1">Disponible</span>`
+                                    : `<span class="inline-block bg-[#0A0A0A] text-white text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1">Agotado</span>`
+                                }
+                            </div>
+
+                            ${product.volume ? `
+                                <div class="absolute bottom-3 right-3 bg-white/90 px-2 py-0.5 text-[10px] font-medium text-[#737373] border border-[#E5E5E5]">
+                                    ${escapeHtml(product.volume)}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Información Editorial -->
+                        <div class="flex-1 flex flex-col px-1">
+                            <p class="text-[11px] uppercase tracking-[0.18em] text-[#737373] mb-1 truncate">
+                                ${escapeHtml(product.brand)}
+                            </p>
+                            <h2 class="font-serif text-lg font-medium text-[#0A0A0A] leading-snug mb-1.5">
+                                ${escapeHtml(product.name)}
+                            </h2>
+                            <p class="text-xs text-[#737373] line-clamp-2 mb-4 flex-1">
+                                ${escapeHtml(product.notes || 'Fragancia seleccionada de alta perfumería')}
+                            </p>
+
+                            <!-- Precio -->
+                            <div class="flex items-baseline justify-between pt-3 border-t border-[#E5E5E5] mb-3">
+                                <span class="text-[11px] uppercase tracking-wider text-[#737373]">Precio</span>
+                                <span class="font-serif text-xl font-semibold text-[#0A0A0A]">$${Number(product.price).toFixed(2)}</span>
+                            </div>
+
+                            <!-- Controles de Cantidad y Botón Agregar -->
+                            ${isAvailable ? `
+                                <div class="flex items-center gap-2">
+                                    <div class="flex items-center border border-[#E5E5E5] bg-[#F5F5F5] h-10">
+                                        <button type="button" onclick="updateCardQuantity('${product.id}', -1)" 
+                                            class="w-8 h-full flex items-center justify-center text-[#0A0A0A] hover:bg-[#E5E5E5] transition-colors" aria-label="Disminuir cantidad">
+                                            −
+                                        </button>
+                                        <span id="card-qty-${product.id}" class="w-8 text-center text-xs font-semibold text-[#0A0A0A]">
+                                            ${selectedQty}
+                                        </span>
+                                        <button type="button" onclick="updateCardQuantity('${product.id}', 1)" 
+                                            class="w-8 h-full flex items-center justify-center text-[#0A0A0A] hover:bg-[#E5E5E5] transition-colors" aria-label="Aumentar cantidad">
+                                            +
+                                        </button>
+                                    </div>
+                                    <button type="button" onclick="addToCart('${product.id}')" 
+                                        class="flex-1 h-10 bg-[#0A0A0A] hover:bg-neutral-800 text-white text-[11px] font-semibold uppercase tracking-widest transition-colors">
+                                        Agregar
+                                    </button>
+                                </div>
+                            ` : `
+                                <button type="button" disabled 
+                                    class="w-full h-10 bg-[#F5F5F5] border border-[#E5E5E5] text-[#737373] text-[11px] font-medium uppercase tracking-widest cursor-not-allowed">
+                                    No Disponible
+                                </button>
+                            `}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function updateCardQuantity(productId, delta) {
+            const current = cardQuantities[productId] || 1;
+            const next = Math.max(1, Math.min(99, current + delta));
+            cardQuantities[productId] = next;
+            const qtyEl = document.getElementById(`card-qty-${productId}`);
+            if (qtyEl) qtyEl.textContent = next;
+        }
+
+        // =====================================================================
+        // GESTIÓN DEL CARRITO DE COMPRAS
+        // =====================================================================
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || !product.available) return;
+
+            const qtyToAdd = cardQuantities[productId] || 1;
+            const existingItem = cart.find(item => item.productId === productId);
+
+            if (existingItem) {
+                existingItem.quantity += qtyToAdd;
+            } else {
+                cart.push({ productId, quantity: qtyToAdd });
+            }
+
+            // Reiniciar selector de tarjeta a 1
+            cardQuantities[productId] = 1;
+            const qtyEl = document.getElementById(`card-qty-${productId}`);
+            if (qtyEl) qtyEl.textContent = '1';
+
+            saveCartToStorage();
+            renderCart();
+            showToast(`${qtyToAdd}x ${product.name} agregado a tu orden`);
+        }
+
+        function updateCartItemQuantity(productId, delta) {
+            const index = cart.findIndex(item => item.productId === productId);
+            if (index === -1) return;
+
+            const newQty = cart[index].quantity + delta;
+            if (newQty <= 0) {
+                cart.splice(index, 1);
+            } else {
+                cart[index].quantity = newQty;
+            }
+
+            saveCartToStorage();
+            renderCart();
+        }
+
+        function removeCartItem(productId) {
+            cart = cart.filter(item => item.productId !== productId);
+            saveCartToStorage();
+            renderCart();
+        }
+
+        function clearCart() {
+            if (cart.length === 0) return;
+            cart = [];
+            saveCartToStorage();
+            renderCart();
+            showToast('Orden vaciada');
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const badge = document.getElementById('cart-badge-count');
+            const subtitle = document.getElementById('cart-drawer-subtitle');
+            const totalUnitsEl = document.getElementById('cart-total-units');
+            const totalPriceEl = document.getElementById('cart-total-price');
+            const footer = document.getElementById('cart-footer');
+
+            const totalUnits = cart.reduce((sum, item) => sum + item.quantity, 0);
+            let totalAmount = 0;
+
+            badge.textContent = totalUnits;
+            subtitle.textContent = `${totalUnits} ${totalUnits === 1 ? 'unidad seleccionada' : 'unidades seleccionadas'}`;
+            totalUnitsEl.textContent = totalUnits;
+
+            if (cart.length === 0) {
+                footer.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-16">
+                        <i data-lucide="shopping-bag" class="w-10 h-10 text-[#E5E5E5] mb-3"></i>
+                        <p class="font-serif text-lg text-[#0A0A0A] mb-1">Tu orden está vacía</p>
+                        <p class="text-xs text-[#737373] max-w-xs">Selecciona las fragancias disponibles del catálogo para armar tu pedido.</p>
+                    </div>
+                `;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            container.innerHTML = cart.map(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (!product) return '';
+                const subtotal = product.price * item.quantity;
+                totalAmount += subtotal;
+                const imgSrc = product.image || createEditorialBottleSVG(product.brand, product.name, 0);
+
+                return `
+                    <div class="py-4 flex gap-4">
+                        <img src="${imgSrc}" alt="${escapeHtml(product.name)}" class="w-16 h-20 object-cover bg-[#F5F5F5] border border-[#E5E5E5] shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-[#737373]">${escapeHtml(product.brand)}</p>
+                                    <h4 class="font-serif text-sm font-medium text-[#0A0A0A] truncate">${escapeHtml(product.name)}</h4>
+                                </div>
+                                <button type="button" onclick="removeCartItem('${product.id}')" class="text-[#737373] hover:text-[#0A0A0A] p-0.5" title="Eliminar">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-[#737373] mt-0.5">$${Number(product.price).toFixed(2)} c/u</p>
+
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="flex items-center border border-[#E5E5E5] bg-[#F5F5F5] h-7">
+                                    <button type="button" onclick="updateCartItemQuantity('${product.id}', -1)" class="w-7 h-full text-xs hover:bg-[#E5E5E5]">−</button>
+                                    <span class="w-7 text-center text-xs font-semibold">${item.quantity}</span>
+                                    <button type="button" onclick="updateCartItemQuantity('${product.id}', 1)" class="w-7 h-full text-xs hover:bg-[#E5E5E5]">+</button>
+                                </div>
+                                <span class="text-sm font-semibold text-[#0A0A0A]">$${subtotal.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalPriceEl.textContent = `$${totalAmount.toFixed(2)}`;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+
+            if (open) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.remove('opacity-0'), 10);
+                drawer.classList.remove('translate-x-full');
+                document.body.style.overflow = 'hidden';
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+                document.body.style.overflow = '';
+            }
+        }
+
+        // =====================================================================
+        // ENVÍO DE ORDEN A WHATSAPP BUSINESS
+        // =====================================================================
+        function sendOrderToWhatsApp() {
+            if (cart.length === 0) {
+                showToast('Agrega al menos un perfume antes de enviar', 'error');
+                return;
+            }
+
+            // Limpiar el número de teléfono dejando solo dígitos
+            const cleanPhone = (settings.whatsappNumber || '').replace(/\D/g, '');
+            if (!cleanPhone || cleanPhone.length < 8) {
+                showToast('Número de WhatsApp Business no configurado correctamente.', 'error');
+                return;
+            }
+
+            const customerName = document.getElementById('customer-name').value.trim();
+            const customerNote = document.getElementById('customer-note').value.trim();
+
+            let totalUnits = 0;
+            let totalAmount = 0;
+            const itemLines = [];
+
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (!product) return;
+                const subtotal = product.price * item.quantity;
+                totalUnits += item.quantity;
+                totalAmount += subtotal;
+                const volText = product.volume ? ` (${product.volume})` : '';
+                itemLines.push(`• *${item.quantity}x* ${product.brand} — ${product.name}${volText}: *$${subtotal.toFixed(2)}*`);
+            });
+
+            let message = `Hola *${settings.storeName}*, me gustaría realizar la siguiente orden desde el catálogo web:\n\n`;
+            if (customerName) {
+                message += `*Cliente:* ${customerName}\n`;
+            }
+            if (customerNote) {
+                message += `*Nota / Entrega:* ${customerNote}\n`;
+            }
+            if (customerName || customerNote) {
+                message += `\n`;
+            }
+
+            message += `*DETALLE DE LA ORDEN:*\n`;
+            message += itemLines.join('\n');
+            message += `\n\n*Total de productos:* ${totalUnits} ${totalUnits === 1 ? 'unidad' : 'unidades'}`;
+            message += `\n*Total Estimado:* $${totalAmount.toFixed(2)}`;
+            message += `\n\nQuedo atento(a) para confirmar disponibilidad y método de pago. ¡Gracias!`;
+
+            const whatsappURL = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappURL, '_blank', 'noopener,noreferrer');
+        }
+
+        // =====================================================================
+        // PANEL DE ADMINISTRACIÓN (SHA-256 + SALT, ACCESO OCULTO Y CRUD)
+        // =====================================================================
+        function setupSecretAdminShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') ||
+                    (e.altKey && e.shiftKey && e.key.toLowerCase() === 'a')) {
+                    e.preventDefault();
+                    handleAdminAccess();
+                }
+            });
+        }
+
+        function handleSecretLogoClick(e) {
+            e.preventDefault();
+            logoClickCount++;
+            clearTimeout(logoClickTimer);
+            if (logoClickCount >= 5) {
+                logoClickCount = 0;
+                handleAdminAccess();
+                return;
+            }
+            logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 1800);
+        }
+
+        async function hashPasswordWithSalt(password, saltHex) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(saltHex + ':' + password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function generateRandomSalt() {
+            const arr = new Uint8Array(16);
+            crypto.getRandomValues(arr);
+            return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function getAuthRecord() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTH));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function resetSessionInactivityTimer() {
+            clearTimeout(sessionTimeoutTimer);
+            if (isAdminAuthenticated) {
+                sessionTimeoutTimer = setTimeout(() => {
+                    logoutAdmin();
+                    showToast('Sesión cerrada por inactividad (15 min)');
+                }, 15 * 60 * 1000);
+            }
+        }
+
+        function handleAdminAccess() {
+            if (isAdminAuthenticated) {
+                openAdminModal();
+                return;
+            }
+            const modal = document.getElementById('pin-modal');
+            const input = document.getElementById('admin-pin-input');
+            const confirmGroup = document.getElementById('auth-confirm-group');
+            const confirmInput = document.getElementById('admin-pin-confirm');
+            const title = document.getElementById('auth-modal-title');
+            const desc = document.getElementById('auth-modal-desc');
+            const btn = document.getElementById('auth-submit-btn');
+            const lockMsg = document.getElementById('auth-lockout-msg');
+
+            input.value = '';
+            confirmInput.value = '';
+            lockMsg.classList.add('hidden');
+
+            const authRec = getAuthRecord();
+            if (!authRec || !authRec.hash) {
+                title.textContent = 'Configurar Clave Maestra';
+                desc.textContent = 'Primera vez: crea una contraseña privada (mínimo 8 caracteres) que solo tú conocerás.';
+                confirmGroup.classList.remove('hidden');
+                confirmInput.required = true;
+                btn.textContent = 'Crear Contraseña y Entrar';
+            } else {
+                title.textContent = 'Acceso Privado';
+                desc.textContent = 'Ingresa tu contraseña maestra para gestionar el inventario.';
+                confirmGroup.classList.add('hidden');
+                confirmInput.required = false;
+                btn.textContent = 'Ingresar al Panel';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closePinModal() {
+            const modal = document.getElementById('pin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleMasterAuthSubmit(event) {
+            event.preventDefault();
+            const password = document.getElementById('admin-pin-input').value;
+            const confirm = document.getElementById('admin-pin-confirm').value;
+            const lockMsg = document.getElementById('auth-lockout-msg');
+            let authRec = getAuthRecord();
+
+            if (authRec && authRec.lockedUntil && Date.now() < authRec.lockedUntil) {
+                const secs = Math.ceil((authRec.lockedUntil - Date.now()) / 1000);
+                lockMsg.textContent = `Demasiados intentos fallidos. Espera ${secs} segundos.`;
+                lockMsg.classList.remove('hidden');
+                return;
+            }
+
+            if (!authRec || !authRec.hash) {
+                if (password.length < 8) {
+                    showToast('La contraseña debe tener al menos 8 caracteres.', 'error');
+                    return;
+                }
+                if (password !== confirm) {
+                    showToast('Las contraseñas no coinciden.', 'error');
+                    return;
+                }
+                const salt = generateRandomSalt();
+                const hash = await hashPasswordWithSalt(password, salt);
+                localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({ salt, hash, failedAttempts: 0, lockedUntil: 0 }));
+                isAdminAuthenticated = true;
+                resetSessionInactivityTimer();
+                closePinModal();
+                openAdminModal();
+                showToast('Contraseña maestra cifrada y guardada');
+                return;
+            }
+
+            const attemptHash = await hashPasswordWithSalt(password, authRec.salt);
+            if (attemptHash === authRec.hash) {
+                authRec.failedAttempts = 0;
+                authRec.lockedUntil = 0;
+                localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(authRec));
+                isAdminAuthenticated = true;
+                resetSessionInactivityTimer();
+                closePinModal();
+                openAdminModal();
+            } else {
+                authRec.failedAttempts = (authRec.failedAttempts || 0) + 1;
+                if (authRec.failedAttempts >= 3) {
+                    authRec.lockedUntil = Date.now() + 60 * 1000;
+                    authRec.failedAttempts = 0;
+                    lockMsg.textContent = 'Acceso bloqueado por 60 segundos por seguridad.';
+                    lockMsg.classList.remove('hidden');
+                } else {
+                    showToast(`Contraseña incorrecta (Intento ${authRec.failedAttempts}/3)`, 'error');
+                }
+                localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(authRec));
+                document.getElementById('admin-pin-input').value = '';
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            clearTimeout(sessionTimeoutTimer);
+            closeAdminModal();
+            showToast('Sesión privada cerrada');
+        }
+
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            // Cargar valores en pestaña de configuración
+            document.getElementById('setting-store-name').value = settings.storeName;
+            document.getElementById('setting-whatsapp').value = settings.whatsappNumber;
+            document.getElementById('setting-pin').value = '';
+
+            renderAdminInventoryList();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+            resetPerfumeForm();
+        }
+
+        function switchAdminTab(tab) {
+            const tabProducts = document.getElementById('admin-tab-products');
+            const tabSettings = document.getElementById('admin-tab-settings');
+            const btnProducts = document.getElementById('tab-btn-products');
+            const btnSettings = document.getElementById('tab-btn-settings');
+
+            if (tab === 'products') {
+                tabProducts.classList.remove('hidden');
+                tabSettings.classList.add('hidden');
+                btnProducts.className = 'py-3.5 text-xs uppercase tracking-wider font-semibold border-b-2 border-[#0A0A0A] text-[#0A0A0A]';
+                btnSettings.className = 'py-3.5 text-xs uppercase tracking-wider font-medium border-b-2 border-transparent text-[#737373] hover:text-[#0A0A0A]';
+            } else {
+                tabProducts.classList.add('hidden');
+                tabSettings.classList.remove('hidden');
+                btnSettings.className = 'py-3.5 text-xs uppercase tracking-wider font-semibold border-b-2 border-[#0A0A0A] text-[#0A0A0A]';
+                btnProducts.className = 'py-3.5 text-xs uppercase tracking-wider font-medium border-b-2 border-transparent text-[#737373] hover:text-[#0A0A0A]';
+            }
+        }
+
+        // Procesamiento y compresión automática de imagen subida por el usuario
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 640;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > MAX_WIDTH) {
+                        height = Math.round((height * MAX_WIDTH) / width);
+                        width = MAX_WIDTH;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Comprimir a JPEG calidad 0.82 para optimizar localStorage
+                    currentUploadedImageBase64 = canvas.toDataURL('image/jpeg', 0.82);
+
+                    const previewImg = document.getElementById('perfume-preview-img');
+                    const placeholder = document.getElementById('perfume-preview-placeholder');
+                    previewImg.src = currentUploadedImageBase64;
+                    previewImg.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function savePerfume(event) {
+            event.preventDefault();
+            resetSessionInactivityTimer();
+            const id = document.getElementById('perfume-id').value;
+            const brand = document.getElementById('perfume-brand').value.trim();
+            const name = document.getElementById('perfume-name').value.trim();
+            const price = parseFloat(document.getElementById('perfume-price').value);
+            const volume = document.getElementById('perfume-volume').value.trim();
+            const notes = document.getElementById('perfume-notes').value.trim();
+            const available = document.getElementById('perfume-available').checked;
+
+            if (!brand || !name || isNaN(price)) return;
+
+            if (id) {
+                // Editar perfume existente
+                const index = products.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    products[index] = {
+                        ...products[index],
+                        brand,
+                        name,
+                        price,
+                        volume,
+                        notes,
+                        available,
+                        image: currentUploadedImageBase64 || products[index].image
+                    };
+                    // Si se marcó como agotado, retirarlo del carrito activo
+                    if (!available) {
+                        cart = cart.filter(item => item.productId !== id);
+                        saveCartToStorage();
+                        renderCart();
+                    }
+                    showToast('Perfume actualizado correctamente');
+                }
+            } else {
+                // Crear nuevo perfume
+                const newPerfume = {
+                    id: 'perf-' + Date.now(),
+                    brand,
+                    name,
+                    price,
+                    volume,
+                    notes,
+                    available,
+                    image: currentUploadedImageBase64 || createEditorialBottleSVG(brand, name, products.length)
+                };
+                products.unshift(newPerfume);
+                showToast('Nuevo perfume agregado al catálogo');
+            }
+
+            saveProductsToStorage();
+            resetPerfumeForm();
+            renderAdminInventoryList();
+            renderCatalog();
+        }
+
+        function editPerfume(id) {
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('form-perfume-title').textContent = 'Editar Perfume';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            document.getElementById('perfume-id').value = p.id;
+            document.getElementById('perfume-brand').value = p.brand;
+            document.getElementById('perfume-name').value = p.name;
+            document.getElementById('perfume-price').value = p.price;
+            document.getElementById('perfume-volume').value = p.volume || '';
+            document.getElementById('perfume-notes').value = p.notes || '';
+            document.getElementById('perfume-available').checked = p.available;
+
+            currentUploadedImageBase64 = p.image || '';
+            const previewImg = document.getElementById('perfume-preview-img');
+            const placeholder = document.getElementById('perfume-preview-placeholder');
+
+            if (currentUploadedImageBase64) {
+                previewImg.src = currentUploadedImageBase64;
+                previewImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            } else {
+                previewImg.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+        }
+
+        function resetPerfumeForm() {
+            document.getElementById('form-perfume-title').textContent = 'Nuevo Perfume';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('perfume-form').reset();
+            document.getElementById('perfume-id').value = '';
+            document.getElementById('perfume-available').checked = true;
+            currentUploadedImageBase64 = '';
+
+            const previewImg = document.getElementById('perfume-preview-img');
+            const placeholder = document.getElementById('perfume-preview-placeholder');
+            previewImg.src = '';
+            previewImg.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+        }
+
+        function togglePerfumeAvailability(id) {
+            resetSessionInactivityTimer();
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+            p.available = !p.available;
+
+            if (!p.available) {
+                cart = cart.filter(item => item.productId !== id);
+                saveCartToStorage();
+                renderCart();
+            }
+
+            saveProductsToStorage();
+            renderAdminInventoryList();
+            renderCatalog();
+            showToast(`${p.name}: ${p.available ? 'Disponible' : 'Agotado'}`);
+        }
+
+        function deletePerfume(id) {
+            resetSessionInactivityTimer();
+            products = products.filter(p => p.id !== id);
+            cart = cart.filter(item => item.productId !== id);
+            saveProductsToStorage();
+            saveCartToStorage();
+            renderAdminInventoryList();
+            renderCatalog();
+            renderCart();
+            showToast('Perfume eliminado del catálogo');
+        }
+
+        function renderAdminInventoryList() {
+            const list = document.getElementById('admin-products-list');
+            const countEl = document.getElementById('admin-count');
+            countEl.textContent = products.length;
+
+            if (products.length === 0) {
+                list.innerHTML = `<p class="p-8 text-center text-xs text-[#737373]">No hay perfumes cargados aún.</p>`;
+                return;
+            }
+
+            list.innerHTML = products.map(p => {
+                const imgSrc = p.image || createEditorialBottleSVG(p.brand, p.name, 0);
+                return `
+                    <div class="p-3.5 flex items-center justify-between gap-3 bg-white hover:bg-[#F5F5F5]/50 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${imgSrc}" alt="${escapeHtml(p.name)}" class="w-12 h-14 object-cover bg-[#F5F5F5] border border-[#E5E5E5] shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-[10px] uppercase tracking-wider text-[#737373] truncate">${escapeHtml(p.brand)}</p>
+                                <p class="font-serif text-sm font-medium text-[#0A0A0A] truncate">${escapeHtml(p.name)}</p>
+                                <p class="text-xs font-semibold text-[#0A0A0A]">$${Number(p.price).toFixed(2)} ${p.volume ? `· <span class="font-normal text-[#737373]">${escapeHtml(p.volume)}</span>` : ''}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="togglePerfumeAvailability('${p.id}')" 
+                                class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${p.available ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white' : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#737373]'}">
+                                ${p.available ? 'Disponible' : 'Agotado'}
+                            </button>
+                            <button type="button" onclick="editPerfume('${p.id}')" class="p-1.5 text-[#737373] hover:text-[#0A0A0A]" title="Editar">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="deletePerfume('${p.id}')" class="p-1.5 text-[#737373] hover:text-red-600" title="Eliminar">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // =====================================================================
+        // CONFIGURACIÓN DE TIENDA, PUBLICACIÓN HTML Y RESPALDO JSON
+        // =====================================================================
+        async function saveStoreSettings(event) {
+            event.preventDefault();
+            resetSessionInactivityTimer();
+            const newName = document.getElementById('setting-store-name').value.trim();
+            const newWa = document.getElementById('setting-whatsapp').value.trim();
+            const newPass = document.getElementById('setting-pin').value;
+
+            if (!newName || !newWa) return;
+
+            if (newPass) {
+                if (newPass.length < 8) {
+                    showToast('La nueva contraseña debe tener al menos 8 caracteres.', 'error');
+                    return;
+                }
+                const salt = generateRandomSalt();
+                const hash = await hashPasswordWithSalt(newPass, salt);
+                localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({ salt, hash, failedAttempts: 0, lockedUntil: 0 }));
+                document.getElementById('setting-pin').value = '';
+            }
+
+            settings = {
+                ...settings,
+                storeName: newName,
+                whatsappNumber: newWa
+            };
+
+            saveSettingsToStorage();
+            applyStoreSettingsToUI();
+            showToast('Configuración de tienda guardada');
+        }
+
+        // Genera un archivo index.html autocontenido con todos los perfumes e imágenes listos para Netlify Drop
+        function downloadPublishableHTML() {
+            try {
+                const updatedVersion = new Date().toISOString();
+                const publishedSettings = {
+                    storeName: settings.storeName,
+                    whatsappNumber: settings.whatsappNumber,
+                    catalogVersion: updatedVersion
+                };
+
+                // Clonar el DOM limpio sin modales abiertos ni estados temporales
+                const docClone = document.documentElement.cloneNode(true);
+                docClone.querySelector('#catalog-grid').innerHTML = '';
+                docClone.querySelector('#cart-items-container').innerHTML = '';
+                docClone.querySelector('#admin-products-list').innerHTML = '';
+                docClone.querySelector('#toast-container').innerHTML = '';
+                docClone.querySelector('#admin-modal').classList.add('hidden');
+                docClone.querySelector('#pin-modal').classList.add('hidden');
+                docClone.querySelector('#pin-modal').classList.remove('flex');
+                docClone.querySelector('#cookie-banner').classList.add('hidden');
+                docClone.querySelector('body').style.overflow = '';
+
+                let htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+
+                const productsBlock = `/* __DEFAULT_PRODUCTS_START__ */\n        const DEFAULT_PRODUCTS = ${JSON.stringify(products, null, 4)};\n        /* __DEFAULT_PRODUCTS_END__ */`;
+                const settingsBlock = `/* __DEFAULT_SETTINGS_START__ */\n        const DEFAULT_SETTINGS = ${JSON.stringify(publishedSettings, null, 4)};\n        /* __DEFAULT_SETTINGS_END__ */`;
+
+                htmlContent = htmlContent.replace(
+                    /\/\* __DEFAULT_PRODUCTS_START__ \*\/[\s\S]*?\/\* __DEFAULT_PRODUCTS_END__ \*\//,
+                    productsBlock
+                );
+                htmlContent = htmlContent.replace(
+                    /\/\* __DEFAULT_SETTINGS_START__ \*\/[\s\S]*?\/\* __DEFAULT_SETTINGS_END__ \*\//,
+                    settingsBlock
+                );
+
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+
+                showToast('index.html descargado. Súbelo a Netlify Drop para publicar.');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo generar el archivo index.html.', 'error');
+            }
+        }
+
+        function exportCatalogJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                settings: {
+                    storeName: settings.storeName,
+                    whatsappNumber: settings.whatsappNumber
+                },
+                products
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `catalogo-perfumes-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON descargado');
+        }
+
+        function importCatalogJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.products)) {
+                        products = data.products;
+                        saveProductsToStorage();
+                    }
+                    if (data.settings && data.settings.storeName) {
+                        settings.storeName = data.settings.storeName;
+                        if (data.settings.whatsappNumber) {
+                            settings.whatsappNumber = data.settings.whatsappNumber;
+                        }
+                        saveSettingsToStorage();
+                        applyStoreSettingsToUI();
+                    }
+                    renderAdminInventoryList();
+                    renderCatalog();
+                    showToast('Catálogo importado con éxito');
+                } catch (err) {
+                    showToast('El archivo JSON no es válido', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // =====================================================================
+        // UTILIDADES UI (TOASTS & ESCAPE HTML)
+        // =====================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 text-xs font-medium shadow-lg border flex items-center gap-2.5 transition-all duration-300 ${
+                type === 'error' 
+                    ? 'bg-red-950 text-white border-red-800' 
+                    : 'bg-[#0A0A0A] text-white border-neutral-800'
+            }`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
